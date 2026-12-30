@@ -1,21 +1,25 @@
 # SPK Wi-Fi
 
-Sistem Pendukung Keputusan Pemilihan Provider Wi-Fi Rumah pada Kampung Kamurang Menggunakan Metode Analytical Hierarchy Process (AHP) Berbasis Web. Dibangun dengan HTML, CSS, dan JavaScript murni (tanpa *framework*, *server*, maupun *database*).
+Sistem Pendukung Keputusan Pemilihan Provider Wi-Fi Rumah pada Kampung Kamurang Menggunakan Metode Analytical Hierarchy Process (AHP) Berbasis Web. Dibangun dengan PHP native (tanpa *framework*) dan MySQL.
 
 ## Kebutuhan
 
+- PHP 8 (diuji pada PHP 8.3) dengan ekstensi `pdo_mysql`.
+- MySQL atau MariaDB, misalnya dari paket XAMPP.
 - Peramban modern (Chrome, Edge, atau Firefox).
-- Tidak perlu memasang PHP, MySQL, atau pustaka tambahan.
 
 ## Menjalankan
 
-Unduh atau *clone* repositori, lalu buka berkas `index.html` di peramban.
+1. Salin atau *clone* repositori ke folder `htdocs/spk_wifi`.
 
-```bash
-git clone https://github.com/Kurnia010402/TUGAS_RPL.git
-```
+   ```bash
+   git clone https://github.com/Kurnia010402/TUGAS_RPL.git spk_wifi
+   ```
 
-Proyek ini juga sudah memiliki `netlify.toml`, sehingga dapat langsung di-*deploy* ke Netlify.
+2. Jalankan Apache dan MySQL.
+3. Impor `database.sql` lewat phpMyAdmin.
+4. Bila akun MySQL berbeda dari `root` tanpa kata sandi, ubah `config.php`.
+5. Buka <http://localhost/spk_wifi>.
 
 ## Akun contoh
 
@@ -23,17 +27,19 @@ Proyek ini juga sudah memiliki `netlify.toml`, sehingga dapat langsung di-*deplo
 |---|---|
 | `warga` | `warga123` |
 
+Akun dibuat otomatis saat halaman login pertama kali dibuka.
+
 ## Fitur
 
 | Menu | Fungsi |
 |---|---|
-| Dashboard | Ringkasan dan pintasan ke menu utama |
+| Dashboard | Jumlah data, provider terbaik, dan ringkasan peringkat |
 | Kelola Kriteria | Tambah, ubah, dan hapus kriteria penilaian |
 | Kelola Provider | Tambah, ubah, dan hapus provider Wi-Fi |
-| Perbandingan Kriteria | Perbandingan berpasangan antar kriteria beserta bobot dan uji konsistensi |
-| Perbandingan Provider | Perbandingan berpasangan antar provider untuk tiap kriteria |
-| Hitung AHP | Menghitung dan menyimpan ranking provider |
-| Laporan Hasil | Menampilkan ranking tersimpan, cetak, dan ekspor PDF |
+| Perbandingan Kriteria | Perbandingan berpasangan, bobot, dan uji konsistensi |
+| Perbandingan Provider | Perbandingan berpasangan provider untuk tiap kriteria |
+| Hitung AHP | Ranking, rincian per kriteria, grafik, dan penyimpanan hasil |
+| Laporan Hasil | Cetak, ekspor PDF dan Excel, serta simpan laporan |
 
 ## Data awal
 
@@ -55,32 +61,47 @@ Proyek ini juga sudah memiliki `netlify.toml`, sehingga dapat langsung di-*deplo
 
 1. Masuk dengan akun contoh.
 2. Sesuaikan data kriteria dan provider bila perlu.
-3. Isi **Perbandingan Kriteria** dengan skala 1–9, lalu simpan.
-4. Isi **Perbandingan Provider** untuk setiap kriteria, lalu simpan.
-5. Buka **Hitung AHP**, klik **Proses AHP Sekarang**, lalu **Simpan Hasil Ranking**.
+3. Isi **Perbandingan Kriteria** dengan skala 1–9, lalu tekan **Simpan**.
+4. Isi **Perbandingan Provider** untuk setiap kriteria, lalu tekan **Simpan**.
+5. Buka **Hitung AHP**, tekan **Proses AHP Sekarang**, lalu **Simpan Hasil Ranking**.
 6. Lihat hasilnya di **Laporan Hasil**.
+
+Tombol **Hitung** hanya menampilkan hasil. Data tersimpan lewat tombol **Simpan**, dan ditolak bila CR lebih dari 0,1.
 
 ## Metode AHP
 
 1. Membentuk matriks perbandingan berpasangan.
 2. Menormalisasi matriks dan menghitung bobot prioritas (rata-rata baris).
 3. Menghitung λ maks, *Consistency Index* (CI = (λ maks − n) / (n − 1)), dan *Consistency Ratio* (CR = CI / RI).
-4. Penilaian dianggap konsisten jika CR ≤ 0,1. Hasil ranking hanya dapat disimpan jika perbandingan kriteria konsisten.
+4. Penilaian dianggap konsisten jika CR ≤ 0,1.
 5. Skor akhir provider = jumlah dari (bobot kriteria × bobot provider pada kriteria tersebut).
 
 ## Struktur
 
 | Berkas | Isi |
 |---|---|
-| `index.html` | Halaman utama |
-| `app.js` | Login, pengelolaan data, perhitungan AHP, laporan, dan ekspor PDF |
-| `assets/style.css` | Tampilan antarmuka dan gaya cetak |
-| `netlify.toml` | Konfigurasi *deploy* Netlify |
+| `config.php` | Koneksi basis data dan fungsi bantu |
+| `layout.php` | Tata letak dan pengelolaan data kriteria/provider |
+| `ahp.php` | Perhitungan AHP dan validasi nilai |
+| `perbandingan_kriteria.php`, `perbandingan_provider.php` | Penilaian berpasangan |
+| `hitung_ahp.php`, `laporan.php` | Hasil dan laporan |
+| `export_pdf.php`, `export_excel.php` | Ekspor laporan |
+| `database.sql` | Skema dan data awal |
+| `assets/style.css` | Tampilan antarmuka |
+| `pengujian/` | Dokumen test case black box dan white box |
+| `demo-netlify/` | Versi demo JavaScript untuk Netlify |
 
-## Penyimpanan data dan keterbatasan
+## Pengujian
 
-- Data disimpan di `localStorage` peramban, sehingga tidak tersinkron antarperangkat dan hilang jika data peramban dihapus.
-- Login hanya pembatas tampilan di sisi klien. Username dan password dapat dibaca di `app.js`, sehingga belum aman untuk data sensitif.
+Black box: 105 dari 105 test case lulus. White box: 41 jalur lulus. Uji ulang setelah perbaikan memakai SQLite sebagai pengganti MySQL; rinciannya ada di dokumen pada folder `pengujian/`.
+
+## Desain
+
+[Desain Figma](https://www.figma.com/design/E2ZI82Wnc47Rfy9YOeuN1M/Desain-SPK-Provider-Wi-Fi-Kampung-Kamurang)
+
+## Versi demo
+
+Netlify tidak menjalankan PHP, sehingga <https://tugas-rpl-9gqp.netlify.app/> memakai versi JavaScript di `demo-netlify/`. Versi demo menyimpan data di peramban dan tidak memuat perbaikan pada versi PHP. Aplikasi yang dikumpulkan dan diuji adalah versi PHP.
 
 ## Pengembang
 

@@ -33,3 +33,17 @@ body.login{background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align
 .err{background:#fdecea;color:#c62828;padding:8px;border-radius:6px;font-size:13px;margin-bottom:14px;text-align:center}
 @media print{.sidebar,.noprint,.topbar{display:none!important}.main{padding:0}}
 @media(max-width:800px){.cards{grid-template-columns:1fr 1fr}.sidebar{width:140px}}
+
+.box button.batal{background:#888;margin-top:8px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar span{width:90px}.bar div{flex:1;background:#ddd;height:14px}.bar i{display:block;height:14px;background:#667eea}
+@media(max-width:600px){
+.wrap{flex-direction:column}
+.sidebar,.wrap .sidebar{width:100%;display:flex;flex-wrap:wrap;padding:8px}
+.sidebar h2{width:100%;margin:0 0 6px}.sidebar a{padding:8px 10px}
+.main{min-width:0;padding:15px 10px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tbl{display:block;overflow-x:auto}
+.inline input{width:100%!important;margin-bottom:6px}
+select.pilih{max-width:100%}
+.box{width:calc(100% - 24px)}
+}
